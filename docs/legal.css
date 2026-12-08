@@ -1,0 +1,7 @@
+body { margin: 0; background: #16181C; color: #E6E2DA; font-family: Manrope, system-ui, -apple-system, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 18px 48px; line-height: 1.6; font-size: 15px; }
+h1 { font-family: 'PT Serif', Georgia, serif; color: #D9975E; font-size: 26px; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-family: 'PT Serif', Georgia, serif; font-size: 19px; margin: 28px 0 8px; color: #F2EFE8; }
+p { margin: 0 0 10px; }
+a { color: #D9975E; }
+.muted { color: #A9A69E; font-size: 13px; margin-bottom: 20px; }

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>HAFT — мужские стрижки</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #16181C; --text: #F2EFE8; --muted: #A9A69E; --soft: #CFCBC2;
+    --accent: #D9975E; --card: rgba(255,255,255,0.035); --line: rgba(255,255,255,0.08);
+    --serif: 'PT Serif', Georgia, serif; --sans: Manrope, system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  body { min-height: 100vh; background: radial-gradient(120% 420px at 50% 0%, #2C3038 0%, var(--bg) 100%) no-repeat, var(--bg); }
+  a { color: var(--accent); text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 112px; }
+  .screen { display: none; flex-direction: column; gap: 16px; }
+  .screen.active { display: flex; }
+  h1 { margin: 0; font-family: var(--serif); font-size: 28px; font-weight: 700; color: var(--accent); }
+  h2 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .card { border-radius: 22px; background: var(--card); border: 1px solid var(--line); padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .card.hot { background: rgba(217,151,94,0.08); border-color: rgba(217,151,94,0.45); }
+  .btn { height: 52px; border-radius: 26px; border: none; background: var(--accent); color: var(--bg); font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+  .btn.outline { background: transparent; border: 1.5px solid var(--accent); color: var(--accent); font-size: 14px; font-weight: 700; height: 44px; }
+  .btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.15); color: var(--text); font-size: 14px; font-weight: 700; height: 44px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hero { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 8px; text-align: center; }
+  .hero img { width: 116px; height: auto; }
+  .hero .tag { font-family: var(--serif); font-size: 24px; color: var(--accent); line-height: 1.25; }
+  .branch-title { display: flex; flex-direction: column; gap: 3px; }
+  .branch-title .addr { font-size: 15px; color: var(--soft); }
+  .pill { height: 40px; border-radius: 20px; font-size: 13px; font-weight: 700; border: 1.5px solid rgba(217,151,94,0.45); background: transparent; color: var(--accent); }
+  .pill.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+  .price-row span:first-child { font-size: 15px; line-height: 1.35; }
+  .price-row span:last-child { font-size: 15px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .group { padding-bottom: 6px; gap: 0; }
+  .group h2 { margin-bottom: 6px; }
+  .big { font-family: var(--serif); font-size: 52px; font-weight: 700; line-height: 1; color: var(--accent); }
+  .promo-code { height: 56px; border-radius: 16px; border: 1.5px dashed var(--accent); background: rgba(22,24,28,0.6); color: var(--text); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; width: 100%; }
+  .promo-code b { font-family: var(--serif); font-size: 22px; letter-spacing: 0.08em; }
+  .promo-code span { font-size: 13px; font-weight: 700; color: var(--accent); }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 8px calc(12px + env(safe-area-inset-bottom)); background: rgba(22,24,28,0.96); border-top: 1px solid rgba(255,255,255,0.07); backdrop-filter: blur(8px); }
+  nav button { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-size: 11px; font-weight: 600; color: #8E8B84; }
+  nav button.on { color: var(--accent); font-weight: 700; }
+  nav svg { width: 22px; height: 22px; }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: #2B3038; color: var(--text); padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ЗАПИСЬ -->
+  <section class="screen active" id="book">
+    <div class="hero">
+      <img src="logo.png" alt="HAFT — your haircraft">
+      <div class="tag">Стричь и брить —<br>наша профессия!</div>
+      <div class="muted">Выберите филиал — откроется онлайн-запись</div>
+    </div>
+    <div id="branches-book"></div>
+    <div class="muted" style="text-align:center">В форме записи можно оставить комментарий для мастера</div>
+  </section>
+
+  <!-- ПРАЙС -->
+  <section class="screen" id="prices">
+    <h1>Цены</h1>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="muted">Уровень мастера</div>
+      <div class="row2" id="levels"></div>
+    </div>
+    <div id="price-groups" style="display:flex;flex-direction:column;gap:16px"></div>
+    <button class="btn" data-go="book">Записаться</button>
+  </section>
+
+  <!-- АКЦИИ -->
+  <section class="screen" id="promos">
+    <h1>Акции</h1>
+    <div class="card hot">
+      <div style="display:flex;gap:16px;align-items:center">
+        <div style="display:flex;align-items:flex-start"><span class="big">10</span><span style="font-family:var(--serif);font-size:20px;color:var(--accent);margin-top:2px">%</span></div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Действует сейчас</span>
+          <h2 style="line-height:1.25">Скидка на подарочные сертификаты</h2>
+        </div>
+      </div>
+      <div style="font-size:14px;color:var(--soft);line-height:1.55">Скидка 10% при покупке сертификатов на общую сумму от 7&nbsp;000&nbsp;₽. Можно взять несколько сертификатов и сложить их стоимость — скидка сохраняется, если сумма от 7&nbsp;000&nbsp;₽.</div>
+      <div class="muted">Промокод</div>
+      <button class="promo-code" id="copy-code" aria-label="Скопировать промокод ДЛЯ НЕГО"><b>ДЛЯ НЕГО</b><span id="copy-label">Копировать</span></button>
+    </div>
+    <div class="card">
+      <h2>Как воспользоваться</h2>
+      <div style="font-size:14px;color:var(--muted);line-height:1.6">1. Выберите сертификаты на сумму от 7&nbsp;000&nbsp;₽<br>2. Назовите администратору промокод «ДЛЯ&nbsp;НЕГО»<br>3. Получите скидку 10% на всю покупку</div>
+    </div>
+    <button class="btn" data-go="contacts">Купить у администратора</button>
+  </section>
+
+  <!-- КОНТАКТЫ -->
+  <section class="screen" id="contacts">
+    <h1>Контакты</h1>
+    <div id="branches-contacts" style="display:flex;flex-direction:column;gap:16px"></div>
+    <div class="muted" style="text-align:center">Администраторы отвечают в Telegram с 10:00 до 22:00</div>
+    <a class="muted" style="text-align:center;text-decoration:underline" href="policy.html" id="policy-link">Политика обработки персональных данных</a>
+  </section>
+
+</main>
+
+<nav>
+  <button data-go="book" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Запись</button>
+  <button data-go="prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Прайс</button>
+  <button data-go="promos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Акции</button>
+  <button data-go="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Контакты</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== ДАННЫЕ (меняйте здесь) ====== */
+const BRANCHES = [
+  { name: 'Горьковская', addr: 'ул. Саблинская, 21', hours: 'Ежедневно, 10:00–22:00',
+    phone: '+7 931 971-00-07', tel: '+79319710007', tg: 'haftbarbershopG',
+    booking: 'https://n861547.yclients.ru',
+    yandex: 'https://yandex.ru/maps/?text=' + encodeURIComponent('Санкт-Петербург, Саблинская улица, 21'),
+    gis: 'https://2gis.ru/spb/search/' + encodeURIComponent('Саблинская улица, 21') },
+  { name: 'Чернышевская', addr: 'пр. Чернышевского, 17', hours: 'Ежедневно, 10:00–22:00',
+    phone: '+7 923 101-00-07', tel: '+79231010007', tg: 'haftbarbershop',
+    booking: 'https://n154362.yclients.ru',
+    yandex: 'https://yandex.ru/maps/?text=' + encodeURIComponent('Санкт-Петербург, проспект Чернышевского, 17'),
+    gis: 'https://2gis.ru/spb/search/' + encodeURIComponent('проспект Чернышевского, 17') }
+];
+const LEVELS = ['Топ барбер', 'Бренд барбер', 'Бренд шеф', 'Основатель'];
+/* Прайс с 1 декабря 2026. null — услуги нет на этом уровне */
+const PRICES = [
+ {
+  "title": "Стрижки",
+  "items": [
+   [
+    "Мужская стрижка",
+    2100,
+    2300,
+    2500,
+    3500
+   ],
+   [
+    "Стрижка ножницами",
+    2300,
+    2500,
+    3000,
+    5500
+   ],
+   [
+    "Стрижка машинкой",
+    1500,
+    1800,
+    2300,
+    null
+   ],
+   [
+    "Детская стрижка",
+    1700,
+    2100,
+    2300,
+    3000
+   ],
+   [
+    "Укладка + окантовка",
+    600,
+    600,
+    600,
+    null
+   ]
+  ]
+ },
+ {
+  "title": "Первый визит (−15%)",
+  "items": [
+   [
+    "Первая стрижка",
+    1800,
+    2000,
+    2100,
+    null
+   ],
+   [
+    "Первая стрижка (Давлат, −10%)",
+    null,
+    null,
+    2200,
+    null
+   ],
+   [
+    "Первая стрижка ножницами",
+    2000,
+    2100,
+    2500,
+    null
+   ]
+  ]
+ },
+ {
+  "title": "Комплексы",
+  "items": [
+   [
+    "Стрижка + борода",
+    3300,
+    3700,
+    4000,
+    5000
+   ],
+   [
+    "Стрижка машинкой + борода",
+    2800,
+    3200,
+    3500,
+    4500
+   ],
+   [
+    "Стрижка + воск",
+    2700,
+    2900,
+    3100,
+    4500
+   ],
+   [
+    "Стрижка + маска",
+    3100,
+    3400,
+    3900,
+    5000
+   ],
+   [
+    "Стрижка + уход",
+    3200,
+    3500,
+    4000,
+    5000
+   ],
+   [
+    "Стрижка + маска + брови",
+    3500,
+    3800,
+    4200,
+    5200
+   ],
+   [
+    "Стрижка + бритьё",
+    3500,
+    3900,
+    null,
+    null
+   ],
+   [
+    "Стрижка + борода + уход",
+    4200,
+    4300,
+    4700,
+    null
+   ],
+   [
+    "Стрижка бороды + камуфляж бороды",
+    2500,
+    2800,
+    3400,
+    4500
+   ],
+   [
+    "Стрижка + борода + камуфляж бороды",
+    4200,
+    4500,
+    5000,
+    6000
+   ],
+   [
+    "Всё включено",
+    5200,
+    5300,
+    5500,
+    6000
+   ]
+  ]
+ },
+ {
+  "title": "Борода и бритьё",
+  "items": [
+   [
+    "Стрижка бороды",
+    1600,
+    2000,
+    2200,
+    2800
+   ],
+   [
+    "Классическое бритьё",
+    1800,
+    1900,
+    2300,
+    2400
+   ],
+   [
+    "Классическое бритьё головы",
+    1800,
+    1900,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "title": "Уход и мелкие услуги",
+  "items": [
+   [
+    "Уход за лицом",
+    1300,
+    1500,
+    1800,
+    1900
+   ],
+   [
+    "Чёрная маска",
+    1200,
+    1300,
+    1500,
+    null
+   ],
+   [
+    "Коррекция бровей",
+    700,
+    700,
+    800,
+    900
+   ],
+   [
+    "Удаление волос воском",
+    700,
+    700,
+    800,
+    900
+   ]
+  ]
+ },
+ {
+  "title": "Массаж",
+  "items": [
+   [
+    "Массаж головы",
+    null,
+    2100,
+    2300,
+    3900
+   ],
+   [
+    "Стрижка + массаж лица + массаж головы",
+    null,
+    3900,
+    4100,
+    6000
+   ]
+  ]
+ },
+ {
+  "title": "Камуфляж",
+  "items": [
+   [
+    "Камуфляж головы на короткие волосы",
+    1500,
+    1500,
+    1700,
+    1900
+   ],
+   [
+    "Камуфляж головы",
+    2200,
+    2200,
+    2800,
+    3000
+   ],
+   [
+    "Камуфляж бороды",
+    1000,
+    1200,
+    1700,
+    1900
+   ]
+  ]
+ },
+ {
+  "title": "Дополнительно",
+  "items": [
+   [
+    "Освежающие патчи (Горьковская)",
+    400,
+    400,
+    400,
+    null
+   ],
+   [
+    "Биозавивка, топ-зона (Анна)",
+    null,
+    "8 000–9 000 ₽",
+    null,
+    null
+   ],
+   [
+    "Биозавивка, полная длина (Анна)",
+    null,
+    "10 000–12 000 ₽",
+    null,
+    null
+   ]
+  ]
+ }
+];
+
+/* ====== TELEGRAM ====== */
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor('#16181C'); tg.setBackgroundColor('#16181C'); } catch (e) {}
+}
+const openLink = (url) => (tg && tg.openLink) ? tg.openLink(url) : window.open(url, '_blank');
+const openTg = (user) => { const url = 'https://t.me/' + user; (tg && tg.openTelegramLink) ? tg.openTelegramLink(url) : window.open(url, '_blank'); };
+const haptic = () => { try { tg && tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1600); }
+
+/* ====== НАВИГАЦИЯ ====== */
+function go(id) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.go === id));
+  window.scrollTo(0, 0); haptic();
+}
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+
+/* ====== ЗАПИСЬ ====== */
+document.getElementById('branches-book').innerHTML = BRANCHES.map((b, i) => `
+  <div class="card" style="margin-bottom:12px">
+    <div class="branch-title"><h2>${esc(b.name)}</h2><span class="addr">${esc(b.addr)}</span><span class="muted">${esc(b.hours)}</span></div>
+    <button class="btn" data-book="${i}">Записаться</button>
+  </div>`).join('');
+document.querySelectorAll('[data-book]').forEach((el) => el.addEventListener('click', () => { haptic(); openLink(BRANCHES[+el.dataset.book].booking); }));
+
+/* ====== ПРАЙС ====== */
+let level = 0;
+const fmt = (v) => typeof v === 'number' ? v.toLocaleString('ru-RU') + ' ₽' : v;
+function renderPrices() {
+  document.getElementById('levels').innerHTML = LEVELS.map((l, i) => `<button class="pill${i === level ? ' on' : ''}" data-level="${i}">${esc(l)}</button>`).join('');
+  document.querySelectorAll('[data-level]').forEach((el) => el.addEventListener('click', () => { level = +el.dataset.level; haptic(); renderPrices(); }));
+  document.getElementById('price-groups').innerHTML = PRICES.map((g) => {
+    const rows = g.items.filter((r) => r[level + 1] != null);
+    if (!rows.length) return '';
+    return `<div class="card group"><h2>${esc(g.title)}</h2>${rows.map((r) => `<div class="price-row"><span>${esc(r[0])}</span><span>${esc(fmt(r[level + 1]))}</span></div>`).join('')}</div>`;
+  }).join('');
+}
+renderPrices();
+
+/* ====== АКЦИИ ====== */
+document.getElementById('copy-code').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText('ДЛЯ НЕГО'); } catch (e) {
+    const t = document.createElement('textarea'); t.value = 'ДЛЯ НЕГО'; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e2) {} t.remove();
+  }
+  document.getElementById('copy-label').textContent = 'Скопировано'; haptic(); toast('Промокод скопирован');
+});
+
+/* ====== КОНТАКТЫ ====== */
+document.getElementById('branches-contacts').innerHTML = BRANCHES.map((b, i) => `
+  <div class="card">
+    <div class="branch-title"><h2>${esc(b.name)}</h2><span class="addr">${esc(b.addr)}</span><span class="muted">${esc(b.hours)} · ${esc(b.phone)}</span></div>
+    <div class="row3">
+      <button class="btn outline" data-map="gis" data-i="${i}">2ГИС</button>
+      <button class="btn outline" data-map="yandex" data-i="${i}">Яндекс</button>
+      <a class="btn ghost" href="tel:${esc(b.tel)}">Позвонить</a>
+    </div>
+    <button class="btn" data-tg="${i}" style="height:48px;font-size:15px">Написать · @${esc(b.tg)}</button>
+  </div>`).join('');
+document.querySelectorAll('[data-map]').forEach((el) => el.addEventListener('click', () => openLink(BRANCHES[+el.dataset.i][el.dataset.map])));
+document.querySelectorAll('[data-tg]').forEach((el) => el.addEventListener('click', () => openTg(BRANCHES[+el.dataset.tg].tg)));
+
+document.getElementById('policy-link').addEventListener('click', (e) => { e.preventDefault(); openLink(new URL('policy.html', location.href).href); });
+
+/* Открыть нужный экран по ссылке: ...index.html#prices */
+const start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || location.hash.slice(1);
+if (['book', 'prices', 'promos', 'contacts'].includes(start)) go(start);
+</script>
+</body>
+</html>

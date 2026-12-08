@@ -1,0 +1,13 @@
+[Unit]
+Description=HAFT Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/haft-bot/bot
+ExecStart=/usr/bin/python3 /opt/haft-bot/bot/bot.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
